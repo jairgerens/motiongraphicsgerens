@@ -35,6 +35,8 @@ const MARK = Object.fromEntries(Object.entries(GLYPH).map(([k, g]) => [k, { body
 const KIND = c => (c <= 0 ? "clear" : c <= 2 ? "partly" : c === 3 ? "cloud" : c <= 48 ? "fog" : c <= 67 || (c >= 80 && c <= 82) ? "rain" : c <= 77 || c === 85 || c === 86 ? "snow" : "storm");
 const WORD = c => (c === 0 ? "Despejado" : c === 1 ? "Mayormente despejado" : c === 2 ? "Parcialmente nublado" : c === 3 ? "Nublado" : c <= 48 ? "Niebla" : c <= 57 ? "Llovizna" : c <= 67 ? "Lluvia" : c <= 77 ? "Nieve" : c <= 82 ? "Chubascos" : c <= 86 ? "Chubascos de nieve" : "Tormenta");
 const ACCENT = { sun: "#FFD60A", moon: "#FFD60A", partly: "#FFD60A", partlyNight: "#FFD60A", storm: "#FFD60A", rain: "#64D2FF", snow: "#FFFFFF", fog: "#D1D1D6" };
+// The sky that one feels: high, thin clouds hardly hide the sun, so only the low and middle ones make it cloudy.
+const felt = (code, low, mid) => (code > 3 || typeof low !== "number" ? code : (c => (c < 25 ? 0 : c < 70 ? 2 : 3))(Math.max(low, mid ?? 0)));
 const markOf = (code, day) => { const k = KIND(code); return k === "clear" ? (day ? "sun" : "moon") : k === "partly" ? (day ? "partly" : "partlyNight") : k; };
 const ICON = { sun: "sun", moon: "moon", partly: "cloud-sun", partlyNight: "cloud-moon", cloud: "cloud", fog: "cloud-fog", rain: "cloud-rain", snow: "cloud-snow", storm: "cloud-lightning" };
 
@@ -88,14 +90,14 @@ widget = {
     let here;
     try { here = await location.current({ maxAge: 900, place: true }); } catch (e) { if (!ctx.state.w) throw e; ctx.state.w = null; ctx.state.place = ""; return; }
     const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + here.latitude.toFixed(2) + "&longitude=" + here.longitude.toFixed(2)
-      + "&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&forecast_hours=26"
-      + "&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset&forecast_days=7&timezone=auto&timeformat=unixtime&temperature_unit=" + ctx.units.temperature);
+      + "&current=temperature_2m,weather_code,is_day,cloud_cover_low,cloud_cover_mid&hourly=temperature_2m,weather_code,is_day,cloud_cover_low,cloud_cover_mid&forecast_hours=26"
+      + "&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset&forecast_days=7&timezone=auto&timeformat=unixtime&temperature_unit=celsius");   // always °C: the person asked for it
     if (!r.ok) throw new Error("HTTP " + r.status + " for forecast: " + (await r.text()).slice(0, 200));
     const d = await r.json(), c = d.current ?? {}, hr = d.hourly ?? {}, dl = d.daily ?? {};
     if (typeof c.temperature_2m !== "number") throw new Error("No current temperature in forecast");
     ctx.state.w = {
-      got: ctx.now, unit: ctx.units.temperature === "fahrenheit" ? "F" : "C", temp: c.temperature_2m, code: c.weather_code ?? 2,
-      hours: (hr.time ?? []).map((t, i) => ({ at: t * 1000, temp: hr.temperature_2m?.[i], code: hr.weather_code?.[i] ?? 2, day: hr.is_day?.[i] === 1 })).filter(h => typeof h.temp === "number"),
+      got: ctx.now, unit: "C", temp: c.temperature_2m, code: felt(c.weather_code ?? 2, c.cloud_cover_low, c.cloud_cover_mid),
+      hours: (hr.time ?? []).map((t, i) => ({ at: t * 1000, temp: hr.temperature_2m?.[i], code: felt(hr.weather_code?.[i] ?? 2, hr.cloud_cover_low?.[i], hr.cloud_cover_mid?.[i]), day: hr.is_day?.[i] === 1 })).filter(h => typeof h.temp === "number"),
       days: (dl.time ?? []).map((t, i) => ({ at: t * 1000, hi: dl.temperature_2m_max?.[i], lo: dl.temperature_2m_min?.[i], code: dl.weather_code?.[i] ?? 2, rise: (dl.sunrise?.[i] ?? 0) * 1000, set: (dl.sunset?.[i] ?? 0) * 1000 })),
     };
     ctx.state.place = here.place?.city ?? here.place?.name ?? "";
@@ -105,7 +107,7 @@ widget = {
   render(ctx) {
     const W = ctx.width, H = ctx.height, f = ctx.family, L = LAYOUT[f] ?? LAYOUT.medium, w = ctx.state.w;
     const phase = phaseOf(ctx, w), now = nowOf(w, ctx.now), today = todayOf(w, ctx.now), t = timeOf(ctx);
-    const unit = w?.unit ?? (ctx.units.temperature === "fahrenheit" ? "F" : "C"), temp = now ? deg(now.temp) + unit : "–°" + unit;
+    const unit = w?.unit ?? "C", temp = now ? deg(now.temp) + unit : "–°" + unit;
     const key = now ? markOf(now.code, now.day ?? phase !== "night") : null, word = now ? WORD(now.code) : "Clima";
     const T = (s, font, weight, color, x, y, width, o = {}) => Text(String(s), { font, weight, color, lineLimit: 1, minScale: 0.8, width, height: Math.ceil(font * 1.2), offset: { x, y }, frameAlign: "leading", ...o });
 
