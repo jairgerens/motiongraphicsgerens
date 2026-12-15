@@ -2,15 +2,66 @@
   "level": 3,
   "ownLook": true,
   "use": "personal",
-  "core": "the time as hours and minutes on two flip cards, the date, and the local weather (city, icon, temperature) under the clock",
-  "asked": "copy exactly the clock widget of the HTC One M7 and M8 phones: two flip cards for hours and minutes with a fold line, weather and date under them",
+  "core": "the time large on two flip cards (hours, minutes), the weekday and the date, the weather now with today's high and low",
+  "asked": "the HTC One M7/M8 flip clock, medium size, with an iOS touch: no fold line, gradients, glass; big time, weather, date, day, forecast",
   "theme": true,
   "build": "weather",
-  "things": ["flip clock cards", "fold line across each card", "hinge notches on the card sides", "weather icon", "city name with a pin", "date line"],
+  "things": [
+    "flip clock cards",
+    "fold line across each card",
+    "hinge notches on the card sides",
+    "weather icon",
+    "city name with a pin",
+    "date line"
+  ],
   "ideas": [
-    {"name": "Night flip cards", "body": "two dark charcoal flip cards side by side, top half a shade lighter than the bottom, a thin black fold line, big light white digits", "holds": "left card the hour, right card the minutes, the strip below the city, date, weather icon and temperature", "detail": "no seconds, no glow, no logo", "own": true, "ground": "#000000, #2B2B2E, #1E1E21, #FFFFFF, #8E8E93; dark twin the same", "type": "default", "rows": "forecast days: weekday, icon, high and low", "fit": 5, "calm": false},
-    {"name": "Day flip cards", "body": "the daytime skin: pale grey cards with dark grey digits and a grey fold line, on a light ground", "holds": "same as night: hour card, minute card, then weather strip", "detail": "no shadow under the cards", "own": true, "ground": "#F2F2F4, #FFFFFF, #E6E6EA, #2C2C2E; dark twin #000000", "type": "default", "rows": "forecast days in grey", "fit": 4, "calm": false},
-    {"name": "Sun and moon skin", "body": "the cards turn light after sunrise and dark after sunset, as the phone did", "holds": "same layout, the skin shows day or night", "detail": "no gradient sky", "own": true, "ground": "#000000, #2B2B2E, #F2F2F4, #FFFFFF", "type": "default", "rows": "forecast days", "fit": 4, "calm": false},
-    {"name": "Plain big time", "body": "white card, thin black digits HH:MM, grey date and weather line", "holds": "the time is the hero, one grey line below", "detail": "no cards, no fold", "own": false, "ground": "#FFFFFF, #000000, #8E8E93; dark twin #000000", "type": "default", "rows": "one line per day", "fit": 3, "calm": true}
+    {
+      "name": "Glass cards on the sky",
+      "body": "two glass flip cards that fill the widget, over a gradient of the sky of the moment, white thin figures",
+      "holds": "left card the hour with the day and date at its foot, right card the minutes with the weather now and today's high and low",
+      "detail": "no fold line, no city in medium",
+      "own": true,
+      "ground": "#2F6CC0, #1A4A96, #B4502C, #22346A; dark twin dimmed",
+      "type": "default",
+      "rows": "next hours as a line in large",
+      "fit": 5,
+      "calm": false
+    },
+    {
+      "name": "Night flip cards",
+      "body": "two dark charcoal flip cards side by side, top half a shade lighter than the bottom, a thin black fold line, big light white digits",
+      "holds": "left card the hour, right card the minutes, the strip below the city, date, weather icon and temperature",
+      "detail": "no seconds, no glow, no logo",
+      "own": true,
+      "ground": "#000000, #2B2B2E, #1E1E21, #FFFFFF, #8E8E93; dark twin the same",
+      "type": "default",
+      "rows": "forecast days: weekday, icon, high and low",
+      "fit": 5,
+      "calm": false
+    },
+    {
+      "name": "Day flip cards",
+      "body": "the daytime skin: pale grey cards with dark grey digits and a grey fold line, on a light ground",
+      "holds": "same as night: hour card, minute card, then weather strip",
+      "detail": "no shadow under the cards",
+      "own": true,
+      "ground": "#F2F2F4, #FFFFFF, #E6E6EA, #2C2C2E; dark twin #000000",
+      "type": "default",
+      "rows": "forecast days in grey",
+      "fit": 4,
+      "calm": false
+    },
+    {
+      "name": "Sun and moon skin",
+      "body": "the cards turn light after sunrise and dark after sunset, as the phone did",
+      "holds": "same layout, the skin shows day or night",
+      "detail": "no gradient sky",
+      "own": true,
+      "ground": "#000000, #2B2B2E, #F2F2F4, #FFFFFF",
+      "type": "default",
+      "rows": "forecast days",
+      "fit": 4,
+      "calm": false
+    }
   ]
 }
