@@ -74,10 +74,10 @@ const glyph = (key, size, x, y, label) => { const m = MARK[key], P = (d, fill, o
   return [P(m.body, INK, { label }), P(m.accent, ACCENT[key], m.body ? {} : { label })]; };
 
 const LAYOUT = {
-  small: { gap: 4, bottom: 92, em: 42, r: 12, foot: 0 },
-  medium: { gap: 6, bottom: 146, em: 84, r: 14, foot: 50 },
-  large: { gap: 6, bottom: 170, em: 88, r: 14, foot: 50 },
-  extraLarge: { gap: 6, bottom: 170, em: 88, r: 14, foot: 50 },
+  small: { gap: 4, bottom: 92, em: 42, r: 12 },
+  medium: { gap: 6, bottom: 146, em: 97, r: 14 },
+  large: { gap: 6, bottom: 156, em: 110, r: 14 },
+  extraLarge: { gap: 6, bottom: 156, em: 110, r: 14 },
 };
 
 widget = {
@@ -111,11 +111,12 @@ widget = {
 
     // The 2 cards of glass and the figures on them
     const cw = (W - 32 - L.gap) / 2, x2 = 16 + cw + L.gap, k = L.em / 2048, pw = 2400 * k, ph = 1540 * k;
-    const fy = 16 + (L.bottom - L.foot - 16 - ph) / 2, shift = t.ap && f !== "small" ? Math.round(L.em * 0.19) : 0, base = fy + 1515 * k;
+    // The same air over the figures as under the last line of the cards: 9 pt.
+    const fy = f === "small" ? 16 + (L.bottom - 16 - ph) / 2 : 25 - 4 * k, y = Math.round(L.bottom - 21.6) - 20;
     const glass = phase === "night" ? ["#FFFFFF21", "#FFFFFF12"] : ["#FFFFFF29", "#FFFFFF14"];
     const clock = [
       Path({ d: [...card(16, 16, cw, L.bottom - 16, L.r, W, H), ...card(x2, 16, cw, L.bottom - 16, L.r, W, H)], fill: { linear: glass, from: "top", to: "bottom" }, width: W, height: H }),
-      Path({ d: [...figures(t.hh, 16 + (cw - pw) / 2, fy, L.em, W, H), ...figures(t.mm, x2 + (cw - pw) / 2 - shift, fy, L.em, W, H)], fill: INK, width: W, height: H, accentable: true, label: "Hora" }),
+      Path({ d: [...figures(t.hh, 16 + (cw - pw) / 2, fy, L.em, W, H), ...figures(t.mm, x2 + (cw - pw) / 2, fy, L.em, W, H)], fill: INK, width: W, height: H, accentable: true, label: "Hora" }),
     ];
     const root = kids => ZStack({ align: "topLeading", fullBleed: true, padding: 0, containerBackground: skyOf(now ? KIND(now.code) : "partly", phase), color: INK, tint: INK, maxWidth: "infinity", maxHeight: "infinity" }, ...clock, ...kids);
     const hilo = today ? "Máx. " + deg(today.hi) + "  Mín. " + deg(today.lo) : "Buscando el clima";
@@ -130,14 +131,13 @@ widget = {
       ]);
     }
     // At the foot of the cards: the day and the date, the weather now and today's high and low.
-    const y = L.bottom - L.foot;
     const foot = [
-      t.ap ? T(t.ap, 13, "semibold", SOFT, x2 + cw - 44, base - 12.5, 32, { frameAlign: "trailing" }) : null,
+      t.ap ? T(t.ap, 13, "semibold", SOFT, x2 + cw - 50, y + 2, 36, { frameAlign: "trailing" }) : null,
       T(cap(formatOf(ctx.locale, { weekday: "long", timeZone: ctx.timeZone }).format(new Date(ctx.now))), 15, "semibold", INK, 30, y, cw - 28),
-      T(formatOf(ctx.locale, { day: "numeric", month: "long", timeZone: ctx.timeZone }).format(new Date(ctx.now)), 13, "regular", SOFT, 30, y + 22, cw - 28),
+      T(formatOf(ctx.locale, { day: "numeric", month: "long", timeZone: ctx.timeZone }).format(new Date(ctx.now)), 13, "regular", SOFT, 30, y + 20, cw - 28),
       ...(key ? glyph(key, 20, x2 + 14, y - 1, word) : []),
-      T(temp, 15, "semibold", INK, x2 + (key ? 38 : 14), y, cw - 52),
-      T(hilo, 13, "regular", SOFT, x2 + 14, y + 22, cw - 28),
+      T(temp, 15, "semibold", INK, x2 + (key ? 38 : 14), y, cw - 92),
+      T(hilo, 13, "regular", SOFT, x2 + 14, y + 20, cw - 28),
     ];
     if (f === "medium") return root(foot);
 
