@@ -10,7 +10,8 @@
    "weather_code": "wmo code",
    "is_day": "",
    "cloud_cover_low": "%",
-   "cloud_cover_mid": "%"
+   "cloud_cover_mid": "%",
+   "precipitation": "mm"
   },
   "current": {
    "time": 1797342300,
@@ -19,7 +20,8 @@
    "weather_code": 2,
    "is_day": 1,
    "cloud_cover_low": 30,
-   "cloud_cover_mid": 10
+   "cloud_cover_mid": 10,
+   "precipitation": 0.0
   },
   "hourly_units": {
    "time": "unixtime",
@@ -27,7 +29,9 @@
    "weather_code": "wmo code",
    "is_day": "",
    "cloud_cover_low": "%",
-   "cloud_cover_mid": "%"
+   "cloud_cover_mid": "%",
+   "precipitation": "mm",
+   "precipitation_probability": "%"
   },
   "hourly": {
    "time": [
@@ -88,7 +92,7 @@
    ],
    "weather_code": [
     2,
-    2,
+    51,
     1,
     1,
     1,
@@ -197,6 +201,62 @@
     20,
     10,
     10
+   ],
+   "precipitation": [
+    0.0,
+    0.1,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "precipitation_probability": [
+    5,
+    15,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
    ]
   },
   "daily_units": {
