@@ -36,7 +36,13 @@ const KIND = c => (c <= 0 ? "clear" : c <= 2 ? "partly" : c === 3 ? "cloud" : c 
 const WORD = c => (c === 0 ? "Despejado" : c === 1 ? "Mayormente despejado" : c === 2 ? "Parcialmente nublado" : c === 3 ? "Nublado" : c <= 48 ? "Niebla" : c <= 57 ? "Llovizna" : c <= 67 ? "Lluvia" : c <= 77 ? "Nieve" : c <= 82 ? "Chubascos" : c <= 86 ? "Chubascos de nieve" : "Tormenta");
 const ACCENT = { sun: "#FFD60A", moon: "#FFD60A", partly: "#FFD60A", partlyNight: "#FFD60A", storm: "#FFD60A", rain: "#64D2FF", snow: "#FFFFFF", fog: "#D1D1D6" };
 // The sky that one feels: high, thin clouds hardly hide the sun, so only the low and middle ones make it cloudy.
-const felt = (code, low, mid) => (code > 3 || typeof low !== "number" ? code : (c => (c < 25 ? 0 : c < 70 ? 2 : 3))(Math.max(low, mid ?? 0)));
+// Models paint rain for a trace or a slim chance: it rains here only with 0.3 mm or more in the hour and a chance of 40% or more.
+const WET = c => (c >= 51 && c <= 67) || (c >= 71 && c <= 86) || c >= 95;
+const felt = (code, low, mid, mm, prob) => {
+  if (WET(code) && (typeof mm !== "number" || mm >= 0.3) && (typeof prob !== "number" || prob >= 40)) return code;
+  const c = WET(code) ? 3 : code;   // rain that does not fall: keep only its clouds
+  return c > 3 || typeof low !== "number" ? c : (x => (x < 25 ? 0 : x < 70 ? 2 : 3))(Math.max(low, mid ?? 0));
+};
 const markOf = (code, day) => { const k = KIND(code); return k === "clear" ? (day ? "sun" : "moon") : k === "partly" ? (day ? "partly" : "partlyNight") : k; };
 const ICON = { sun: "sun", moon: "moon", partly: "cloud-sun", partlyNight: "cloud-moon", cloud: "cloud", fog: "cloud-fog", rain: "cloud-rain", snow: "cloud-snow", storm: "cloud-lightning" };
 
@@ -52,8 +58,15 @@ const INK = "#FFFFFF", SOFT = "#FFFFFFC4";
 const deg = v => Math.round(v) + "°";
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const todayOf = (w, now) => w?.days?.find(d => now >= d.at && now < d.at + 864e5) ?? null;
-// The weather of this minute: the hour that has begun, else the last reading while it is fresh.
-const nowOf = (w, now) => { if (!w) return null; const h = w.hours.filter(x => x.at <= now).pop(); return h && now - h.at < 36e5 ? h : now - w.got < 2 * 36e5 ? { temp: w.temp, code: w.code, day: null } : null; };
+// The weather of this minute. Each hourly entry holds the temperature at its time and the sky of the hour before it:
+// the temperature runs between the hour that has begun and the next one, the sky is the next one's, whose hour holds this minute.
+const nowOf = (w, now) => { if (!w) return null;
+  const i = w.hours.findIndex(x => x.at > now), h = w.hours[i < 0 ? w.hours.length - 1 : i - 1], n = i < 0 ? null : w.hours[i];
+  if (h && now - h.at < 36e5) {
+    const k = n ? (now - h.at) / (n.at - h.at) : 0, temp = n ? h.temp + (n.temp - h.temp) * k : h.temp;
+    return { temp, code: n && n.at - now <= 36e5 ? n.code : h.code, day: h.day };
+  }
+  return now - w.got < 2 * 36e5 ? { temp: w.temp, code: w.code, day: null } : null; };
 // Day, night, or the hour around sunrise and sunset.
 const phaseOf = (ctx, w) => { const d = todayOf(w, ctx.now);
   if (d?.rise && d?.set) return Math.abs(ctx.now - d.rise) < 27e5 || Math.abs(ctx.now - d.set) < 27e5 ? "dusk" : ctx.now > d.rise && ctx.now < d.set ? "day" : "night";
@@ -90,14 +103,15 @@ widget = {
     let here;
     try { here = await location.current({ maxAge: 900, place: true }); } catch (e) { if (!ctx.state.w) throw e; ctx.state.w = null; ctx.state.place = ""; return; }
     const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + here.latitude.toFixed(2) + "&longitude=" + here.longitude.toFixed(2)
-      + "&current=temperature_2m,weather_code,is_day,cloud_cover_low,cloud_cover_mid&hourly=temperature_2m,weather_code,is_day,cloud_cover_low,cloud_cover_mid&forecast_hours=26"
+      + "&current=temperature_2m,weather_code,is_day,cloud_cover_low,cloud_cover_mid,precipitation"
+      + "&hourly=temperature_2m,weather_code,is_day,cloud_cover_low,cloud_cover_mid,precipitation,precipitation_probability&forecast_hours=26"
       + "&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset&forecast_days=7&timezone=auto&timeformat=unixtime&temperature_unit=celsius");   // always °C: the person asked for it
     if (!r.ok) throw new Error("HTTP " + r.status + " for forecast: " + (await r.text()).slice(0, 200));
     const d = await r.json(), c = d.current ?? {}, hr = d.hourly ?? {}, dl = d.daily ?? {};
     if (typeof c.temperature_2m !== "number") throw new Error("No current temperature in forecast");
     ctx.state.w = {
-      got: ctx.now, unit: "C", temp: c.temperature_2m, code: felt(c.weather_code ?? 2, c.cloud_cover_low, c.cloud_cover_mid),
-      hours: (hr.time ?? []).map((t, i) => ({ at: t * 1000, temp: hr.temperature_2m?.[i], code: felt(hr.weather_code?.[i] ?? 2, hr.cloud_cover_low?.[i], hr.cloud_cover_mid?.[i]), day: hr.is_day?.[i] === 1 })).filter(h => typeof h.temp === "number"),
+      got: ctx.now, unit: "C", temp: c.temperature_2m, code: felt(c.weather_code ?? 2, c.cloud_cover_low, c.cloud_cover_mid, typeof c.precipitation === "number" ? c.precipitation * 3600 / (c.interval || 900) : undefined),
+      hours: (hr.time ?? []).map((t, i) => ({ at: t * 1000, temp: hr.temperature_2m?.[i], code: felt(hr.weather_code?.[i] ?? 2, hr.cloud_cover_low?.[i], hr.cloud_cover_mid?.[i], hr.precipitation?.[i], hr.precipitation_probability?.[i]), day: hr.is_day?.[i] === 1 })).filter(h => typeof h.temp === "number"),
       days: (dl.time ?? []).map((t, i) => ({ at: t * 1000, hi: dl.temperature_2m_max?.[i], lo: dl.temperature_2m_min?.[i], code: dl.weather_code?.[i] ?? 2, rise: (dl.sunrise?.[i] ?? 0) * 1000, set: (dl.sunset?.[i] ?? 0) * 1000 })),
     };
     ctx.state.place = here.place?.city ?? here.place?.name ?? "";
