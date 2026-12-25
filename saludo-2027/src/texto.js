@@ -12,7 +12,7 @@ h1 b{font-weight:760;display:block;margin-top:.1em}
 .baj{font-size:39px;line-height:1.2;font-weight:460;letter-spacing:-.008em}
 .fir{font-size:27px;font-weight:460;margin-top:26px;letter-spacing:0}`;
 // firma: logotipo en Tinta, pequeño y en la esquina, con su zona de protección libre
-const pieLogo=(b)=>`<style>.pie svg{display:block;width:272px;height:auto;margin-top:44px;margin-left:-1px}${story?'h1{top:306px}.pie{bottom:auto;top:1252px}':''}</style><div class=pie><div class=baj>${b}</div>${logo}</div>`;
+const pieLogo=(b)=>`<style>.pie svg{display:block;width:272px;height:auto;margin-top:44px;margin-left:-1px}${story?'h1{top:344px}.pie{bottom:auto;top:1343px}':''}</style><div class=pie><div class=baj>${b}</div>${logo}</div>`;
 const pie=(b)=>`<div class=pie><div class=baj>${b}</div><div class=fir>Jair Barreto Prialé</div></div>`;
 const head=`<h1>Que la Navidad<br>te devuelva las ganas.<b>Y el 2027<br>les ponga fecha.</b></h1>`;
 const H={
