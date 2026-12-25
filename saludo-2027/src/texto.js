@@ -11,15 +11,14 @@ h1 b{font-weight:760;display:block;margin-top:.1em}
 .pie{position:absolute;left:88px;bottom:86px;font-variation-settings:'opsz' 24}
 .baj{font-size:39px;line-height:1.2;font-weight:460;letter-spacing:-.008em}
 .fir{font-size:27px;font-weight:460;margin-top:26px;letter-spacing:0}`;
-// firma: la bajada usa la receta del logotipo (350 · 500 · 800, Tinta, mismo cuerpo y mismo ancho) y cierra con punto como él
+// firma: la bajada va en una sola voz (misma familia, misma Tinta, un solo peso); el contraste de pesos es solo del logotipo
 const OJ=(process.env.OJ||'-5,-2,2,1,-2,0').split(',').map(Number); // ajuste óptico del borde izquierdo, línea por línea
 const firma=`<style>h1 span,.baj span{display:block;position:relative}h1 .b{font-weight:760}h1 .c{margin-top:.1em;word-spacing:.05em}h1 i{font-style:normal;color:#A8231B}
-.pie{left:84px;color:#141414}.baj{font-size:${process.env.CB||37.8}px;line-height:1.16;letter-spacing:-.008em;white-space:nowrap;width:max-content}
-.baj .l{font-weight:350;font-variation-settings:'opsz' 30;letter-spacing:.006em}.baj .m{font-weight:500;font-variation-settings:'opsz' 72}.baj .n{font-weight:800;font-variation-settings:'opsz' 72;letter-spacing:-.014em}
-.baj em{font-style:normal}.pie svg{display:block;width:320px;height:auto;margin-top:42px}${story?'h1{top:344px}.pie{bottom:396px}':''}
+.pie{left:84px;color:#141414}.baj{font-size:${process.env.CB||42}px;font-weight:${process.env.PB||400};font-variation-settings:'opsz' 40;line-height:1.18;letter-spacing:-.006em;word-spacing:.03em;white-space:nowrap;width:max-content}
+.pie svg{display:block;width:320px;height:auto;margin-top:${process.env.GB||46}px}${story?'h1{top:344px}.pie{bottom:396px}':''}
 ${OJ.map((o,k)=>(k<4?`h1 span:nth-child(${k+1})`:`.baj span:nth-child(${k-3})`)+`{left:${o}px}`).join('')}</style>
 <h1><span>Que la Navidad</span><span>te devuelva las ganas.</span><span class="b c">Y el 2027</span><span class=b>les ponga fecha<i>.</i></span></h1>
-<div class=pie><div class=baj><span class=l>Feliz Navidad</span><span><em class=m>y feliz </em><em class=n>Año Nuevo.</em></span></div>${logo}</div>`;
+<div class=pie><div class=baj><span>Feliz Navidad</span><span>y feliz Año Nuevo.</span></div>${logo}</div>`;
 const pie=(b)=>`<div class=pie><div class=baj>${b}</div><div class=fir>Jair Barreto Prialé</div></div>`;
 const head=`<h1>Que la Navidad<br>te devuelva las ganas.<b>Y el 2027<br>les ponga fecha.</b></h1>`;
 const H={
@@ -31,5 +30,5 @@ const H={
 };
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:HH}});
 await p.setContent(`<style>${base}</style>${H[ruta]}`);await p.evaluate(()=>document.fonts.ready);
-console.log(ruta,JSON.stringify(await p.evaluate(()=>['h1','h1 i','.baj','.baj .l','.baj .n','.pie svg'].filter(q=>document.querySelector(q)).map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [q,r.left,r.top,r.right,r.bottom].join(' ')}))));
+console.log(ruta,JSON.stringify(await p.evaluate(()=>['h1','h1 i','.baj','.pie svg'].filter(q=>document.querySelector(q)).map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [q,r.left,r.top,r.right,r.bottom].join(' ')}))));
 await p.screenshot({path:out,omitBackground:true});await b.close()})();
