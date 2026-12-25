@@ -1,6 +1,6 @@
 // Rinde la capa de texto (PNG transparente) de cada ruta. uso: node texto.js <ruta> <salida>
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const [,,ruta,out,fmt='post']=process.argv, story=fmt==='story', HH=story?1920:1350;
+const [,,ruta,out,fmt='post']=process.argv, story=fmt==='story', sq=fmt==='cuadrado', HH=story?1920:sq?1080:1350;
 const logo=fs.readFileSync(path.join(__dirname,'../logo/escalera_tinta.svg'),'utf8');
 const font=fs.readFileSync(path.join(__dirname,'../fonts/newsreader-latin-standard-normal.woff2')).toString('base64');
 const N='#1D2B40',R='#B32A20';
@@ -15,7 +15,7 @@ h1 b{font-weight:760;display:block;margin-top:.1em}
 const OJ=(process.env.OJ||'-5,-2,2,1,-2,0').split(',').map(Number); // ajuste óptico del borde izquierdo, línea por línea
 const firma=`<style>h1 span,.baj span{display:block;position:relative}h1 .b{font-weight:760}h1 .c{margin-top:.1em;word-spacing:.05em}h1 i{font-style:normal;color:#A8231B}
 .pie{left:84px;color:#141414}.baj{font-size:${process.env.CB||42}px;font-weight:${process.env.PB||400};font-variation-settings:'opsz' 40;line-height:1.18;letter-spacing:-.006em;word-spacing:.03em;white-space:nowrap;width:max-content}
-.pie svg{display:block;width:320px;height:auto;margin-top:${process.env.GB||46}px}${story?'h1{top:344px}.pie{bottom:396px}':''}
+.pie svg{display:block;width:320px;height:auto;margin-top:${process.env.GB||46}px}${story?'h1{top:344px}.pie{bottom:396px}':sq?'h1{top:70px;font-size:90px}.pie{bottom:70px}':''}
 ${OJ.map((o,k)=>(k<4?`h1 span:nth-child(${k+1})`:`.baj span:nth-child(${k-3})`)+`{left:${o}px}`).join('')}</style>
 <h1><span>Que la Navidad</span><span>te devuelva las ganas.</span><span class="b c">Y el 2027</span><span class=b>les ponga fecha<i>.</i></span></h1>
 <div class=pie><div class=baj><span>Feliz Navidad</span><span>y feliz Año Nuevo.</span></div>${logo}</div>`;
